@@ -1,0 +1,69 @@
+-- Serviços
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+
+local player = Players.LocalPlayer
+local backpack = player:WaitForChild("Backpack")
+
+-- IDs do corpo
+local bodyArgs = {
+    [1] = {
+        [1] = 118546744677939, -- Tronco (Torso)
+        [2] = 81687447724079,  -- Braço direito
+        [3] = 115771264329003, -- Braço esquerdo
+        [4] = 109631331881755, -- Perna direita
+        [5] = 123211672910751, -- Perna esquerda
+        [6] = 97857379349102   -- Cabeça dinâmica
+    }
+}
+
+-- IDs dos itens
+local itemIDs = {892265784, 892268340}
+
+-- Função para equipar itens
+local function equipItem(id)
+    local success, err = pcall(function()
+        ReplicatedStorage.Remotes.Wear:InvokeServer(id)
+    end)
+    if success then
+        print("Item ID "..id.." equipado com sucesso!")
+    else
+        warn("Falha ao equipar item ID "..id.." | "..tostring(err))
+    end
+end
+
+-- Função principal da Tool
+local function activate()
+    -- Troca corpo
+    local success, err = pcall(function()
+        ReplicatedStorage.Remotes.ChangeCharacterBody:InvokeServer(unpack(bodyArgs))
+    end)
+    if success then
+        print("Corpo trocado com sucesso!")
+    else
+        warn("Falha ao trocar corpo | "..tostring(err))
+    end
+
+    -- Equipa itens
+    for _, id in ipairs(itemIDs) do
+        equipItem(id)
+    end
+end
+
+-- Cria a Tool
+local tool = Instance.new("Tool")
+tool.Name = "reaparecer"
+tool.RequiresHandle = false
+tool.Parent = backpack
+
+-- Conecta clique da Tool (PC e Mobile)
+tool.Activated:Connect(function()
+    activate()
+    -- Opcional: notificação
+    StarterGui:SetCore("SendNotification", {
+        Title = "Executado!",
+        Text = "Corpo trocado e itens equipados.",
+        Duration = 3
+    })
+end)
